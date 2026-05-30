@@ -1,0 +1,29 @@
+name: medimage_diagnosis
+platform: "ensemble"
+max_batch_size: 16
+input [
+  {
+    name: "INPUT"
+    data_type: TYPE_FP32
+    dims: [ 512, 512 ]
+  }
+]
+output [
+  {
+    name: "OUTPUT"
+    data_type: TYPE_FP32
+    dims: [ 5 ]
+  }
+]
+ensemble_scheduling {
+  step [
+    {
+      model_name: "preprocess"
+      model_version: -1
+    },
+    {
+      model_name: "classification"
+      model_version: -1
+    }
+  ]
+}

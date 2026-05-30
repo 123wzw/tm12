@@ -1,0 +1,23 @@
+{
+  "name": "@medimage/dicom-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cornerstone-core": "^2.6.1",
+    "cornerstone-wado-image-loader": "^4.13.0",
+    "dicom-parser": "^1.8.21"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  },
+  "browser": {
+    "fs": false,
+    "path": false
+  }
+}

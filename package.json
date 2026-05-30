@@ -1,0 +1,21 @@
+{
+  "name": "medimage-cloud-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Medical Imaging Cloud Platform - Distributed Transaction Orchestration with Temporal.io",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev:workflow": "npm run dev -w packages/temporal-workflow",
+    "dev:worker": "npm run dev -w packages/activity-impl",
+    "dev:web": "npm run dev -w packages/web-app",
+    "dev:annotation": "npm run dev -w packages/annotation-store",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

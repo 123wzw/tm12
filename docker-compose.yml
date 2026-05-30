@@ -1,0 +1,106 @@
+services:
+  temporal:
+    image: temporalio/auto-setup:1.23.0
+    container_name: medimage-temporal
+    ports:
+      - "7233:7233"
+      - "8233:8233"
+    environment:
+      - TEMPORAL_BIND_ADDRESS=0.0.0.0:7233
+      - TEMPORAL_NAMESPACE=default
+    healthcheck:
+      test: ["CMD", "tctl", "workflow", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: medimage-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  clamav:
+    image: clamav/clamav:1.2
+    container_name: medimage-clamav
+    ports:
+      - "3310:3310"
+    volumes:
+      - clamav_data:/var/lib/clamav
+    environment:
+      - CLAMAV_NO_FRESHCLAM=true
+    healthcheck:
+      test: ["CMD-SHELL", "echo PING | nc localhost 3310 | grep -q PONG"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  triton:
+    image: nvcr.io/nvidia/tritonserver:24.02-py3
+    container_name: medimage-triton
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8002:8002"
+    volumes:
+      - ./triton-models:/models
+    command: tritonserver --model-repository=/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles:
+      - gpu
+
+  postgresql:
+    image: postgres:16-alpine
+    container_name: medimage-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=medimage
+      - POSTGRES_PASSWORD=medimage123
+      - POSTGRES_DB=medimage
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medimage"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    profiles:
+      - full
+
+  dcm4chee:
+    image: dcm4che/dcm4chee-arc-light:5.32.0
+    container_name: medimage-pacs
+    ports:
+      - "11112:11112"
+      - "8080:8080"
+    environment:
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=pacsdb
+      - POSTGRES_USER=pacs
+      - POSTGRES_PASSWORD=pacs123
+      - WILDFLY_WAIT_FOR=postgresql:5432
+    depends_on:
+      - postgresql
+    profiles:
+      - full
+
+volumes:
+  redis_data:
+  clamav_data:
+  postgres_data:
